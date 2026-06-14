@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background: #f0f4ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8f0ff;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            margin-top: 20px;
+        }
+
+        .result-image {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stat-card.occupied .number {
+            color: #e74c3c;
+        }
+
+        .stat-card.empty .number {
+            color: #2ecc71;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .video-info {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .video-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .download-btn {
+            background: #2ecc71;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .download-btn:hover {
+            background: #27ae60;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .alert-success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Smart Parking Detection</h1>
+            <p>Upload ảnh hoặc video để phân tích bãi đỗ xe</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Image Upload Section -->
+            <div class="section">
+                <h2>📷 Phân tích ảnh</h2>
+                
+                <div class="upload-area" id="imageUploadArea">
+                    <div class="upload-icon">📸</div>
+                    <h3>Kéo thả ảnh vào đây</h3>
+                    <p>hoặc click để chọn file</p>
+                    <p style="color: #999; font-size: 0.9em; margin-top: 10px;">
+                        Hỗ trợ: JPG, PNG
+                    </p>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+
+                <button id="uploadImageBtn" disabled>Phân tích ảnh</button>
+
+                <div id="imageResult" class="result-container"></div>
+            </div>
+
+            <!-- Video Upload Section -->
+            <div class="section">
+                <h2>🎥 Phân tích video</h2>
+                
+                <div class="upload-area" id="videoUploadArea">
+                    <div class="upload-icon">🎬</div>
+                    <h3>Kéo thả video vào đây</h3>
+                    <p>hoặc click để chọn file</p>
+                    <p style="color: #999; font-size: 0.9em; margin-top: 10px;">
+                        Hỗ trợ: MP4, AVI, MOV
+                    </p>
+                    <input type="file" id="videoInput" accept="video/*">
+                </div>
+
+                <button id="uploadVideoBtn" disabled>Phân tích video</button>
+
+                <div id="videoResult" class="result-container"></div>
+            </div>
+
+            <!-- Configuration Section -->
+            <div class="section">
+                <h2>⚙️ Cấu hình Parking Spots</h2>
+                <div class="alert alert-warning" style="margin-bottom: 20px;">
+                    <strong>⚠️ Lưu ý quan trọng:</strong> Parking spots được định nghĩa trên một ảnh cụ thể. 
+                    Khi phân tích, hãy sử dụng cùng ảnh hoặc ảnh có cùng kích thước và góc nhìn để đảm bảo parking spots khớp chính xác.
+                </div>
+                <p style="color: #666; margin-bottom: 20px;">
+                    <strong>💡 Mẹo:</strong> Nếu bạn muốn phân tích video, hãy upload video và trích xuất một frame để cấu hình parking spots. 
+                    Sau đó dùng cùng video đó để phân tích.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="upload-area" id="configUploadArea">
+                        <div class="upload-icon">🖼️</div>
+                        <h3>Upload ảnh</h3>
+                        <p>hoặc click để chọn file</p>
+                        <p style="color: #999; font-size: 0.9em; margin-top: 10px;">
+                            Hỗ trợ: JPG, PNG
+                        </p>
+                        <input type="file" id="configImageInput" accept="image/*">
+                    </div>
+                    
+                    <div class="upload-area" id="configVideoUploadArea">
+                        <div class="upload-icon">🎬</div>
+                        <h3>Hoặc upload video</h3>
+                        <p>để trích xuất frame</p>
+                        <p style="color: #999; font-size: 0.9em; margin-top: 10px;">
+                            Hỗ trợ: MP4, AVI, MOV
+                        </p>
+                        <input type="file" id="configVideoInput" accept="video/*">
+                    </div>
+                </div>
+
+                <div style="margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="loadConfigBtn">📥 Load cấu hình hiện có</button>
+                    <button id="autoDetectBtn" disabled>🤖 AI Tự động phát hiện</button>
+                    <button id="clearSpotsBtn" disabled>🗑️ Xóa tất cả</button>
+                    <button id="saveConfigBtn" disabled>💾 Lưu cấu hình</button>
+                </div>
+
+                <div id="configResult" class="result-container">
+                    <div id="configMessage"></div>
+                    <div id="configCanvasContainer" style="display: none;">
+                        <p style="color: #666; margin-bottom: 10px;">
+                            <strong>Hướng dẫn:</strong> Click và kéo để vẽ hình chữ nhật đánh dấu chỗ đỗ xe. 
+                            Click vào hình chữ nhật để xóa.
+                        </p>
+                        <div style="overflow: auto; max-height: 600px; border: 2px solid #ddd; display: inline-block;">
+                            <canvas id="configCanvas" style="display: block; cursor: crosshair;"></canvas>
+                        </div>
+                        <div id="spotsList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API URL
+        const API_URL = 'http://localhost:5000';
+
+        // Elements
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const uploadImageBtn = document.getElementById('uploadImageBtn');
+        const imageResult = document.getElementById('imageResult');
+
+        const videoUploadArea = document.getElementById('videoUploadArea');
+        const videoInput = document.getElementById('videoInput');
+        const uploadVideoBtn = document.getElementById('uploadVideoBtn');
+        const videoResult = document.getElementById('videoResult');
+
+        let selectedImage = null;
+        let selectedVideo = null;
+
+        // Image upload handlers
+        imageUploadArea.addEventListener('click', () => imageInput.click());
+        
+        imageUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imageUploadArea.classList.add('dragover');
+        });
+
+        imageUploadArea.addEventListener('dragleave', () => {
+            imageUploadArea.classList.remove('dragover');
+        });
+
+        imageUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imageUploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                selectedImage = file;
+                uploadImageBtn.disabled = false;
+                showImagePreview(file);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            selectedImage = e.target.files[0];
+            uploadImageBtn.disabled = false;
+            showImagePreview(selectedImage);
+        });
+
+        uploadImageBtn.addEventListener('click', uploadImage);
+
+        // Video upload handlers
+        videoUploadArea.addEventListener('click', () => videoInput.click());
+        
+        videoUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            videoUploadArea.classList.add('dragover');
+        });
+
+        videoUploadArea.addEventListener('dragleave', () => {
+            videoUploadArea.classList.remove('dragover');
+        });
+
+        videoUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            videoUploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('video/')) {
+                selectedVideo = file;
+                uploadVideoBtn.disabled = false;
+                showVideoInfo(file);
+            }
+        });
+
+        videoInput.addEventListener('change', (e) => {
+            selectedVideo = e.target.files[0];
+            uploadVideoBtn.disabled = false;
+            showVideoInfo(selectedVideo);
+        });
+
+        uploadVideoBtn.addEventListener('click', uploadVideo);
+
+        // Functions
+        function showImagePreview(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imageResult.innerHTML = `
+                    <div class="alert alert-success">
+                        ✓ Đã chọn: ${file.name} (${(file.size / 1024).toFixed(2)} KB)
+                    </div>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showVideoInfo(file) {
+            videoResult.innerHTML = `
+                <div class="alert alert-success">
+                    ✓ Đã chọn: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)
+                </div>
+            `;
+        }
+
+        async function uploadImage() {
+            if (!selectedImage) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedImage);
+
+            imageResult.innerHTML = '<div class="loading"><div class="spinner"></div>Đang xử lý...</div>';
+            uploadImageBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/api/upload-image`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Check if response is OK and content type is JSON
+                if (!response.ok) {
+                    const text = await response.text();
+                    imageResult.innerHTML = `<div class="alert alert-error">❌ Lỗi server (${response.status}): ${text.substring(0, 200)}</div>`;
+                    return;
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    imageResult.innerHTML = `<div class="alert alert-error">❌ Server trả về không phải JSON: ${text.substring(0, 200)}</div>`;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    displayImageResult(data);
+                } else if (data.status === 'warning') {
+                    imageResult.innerHTML = `
+                        <div class="alert alert-warning">⚠️ ${data.message}</div>
+                        <p style="margin-top: 10px; color: #666;">
+                            Vui lòng sử dụng công cụ cấu hình để thêm parking spots trước khi phân tích.
+                        </p>
+                    `;
+                } else {
+                    imageResult.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                imageResult.innerHTML = `<div class="alert alert-error">❌ Lỗi: ${error.message}</div>`;
+            } finally {
+                uploadImageBtn.disabled = false;
+            }
+        }
+
+        async function uploadVideo() {
+            if (!selectedVideo) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedVideo);
+
+            videoResult.innerHTML = '<div class="loading"><div class="spinner"></div>Đang xử lý video... (có thể mất vài phút)</div>';
+            uploadVideoBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/api/upload-video`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    displayVideoResult(data);
+                } else {
+                    videoResult.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                videoResult.innerHTML = `<div class="alert alert-error">❌ Lỗi kết nối: ${error.message}</div>`;
+            } finally {
+                uploadVideoBtn.disabled = false;
+            }
+        }
+
+        function displayImageResult(data) {
+            const pd = data.parking_data;
+            const occupiedPct = pd.occupied_percentage.toFixed(1);
+
+            imageResult.innerHTML = `
+                <div class="alert alert-success">✓ Phân tích thành công!</div>
+                
+                <img src="data:image/jpeg;base64,${data.frame}" class="result-image" alt="Result">
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="number">${pd.total_spots}</div>
+                        <div class="label">Tổng chỗ</div>
+                    </div>
+                    <div class="stat-card occupied">
+                        <div class="number">${pd.occupied}</div>
+                        <div class="label">Đã đỗ</div>
+                    </div>
+                    <div class="stat-card empty">
+                        <div class="number">${pd.empty}</div>
+                        <div class="label">Trống</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">${occupiedPct}%</div>
+                        <div class="label">Tỷ lệ lấp đầy</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${occupiedPct}%"></div>
+                </div>
+
+                <div class="video-info">
+                    <p><strong>🔍 Phát hiện:</strong> ${pd.car_detections_count} xe, ${pd.free_detections_count} chỗ trống</p>
+                    <p><strong>⏰ Thời gian:</strong> ${pd.last_update}</p>
+                </div>
+            `;
+        }
+
+        function displayVideoResult(data) {
+            const stats = data.statistics;
+            const duration = stats.duration.toFixed(1);
+
+            videoResult.innerHTML = `
+                <div class="alert alert-success">✓ Video đã được xử lý thành công!</div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="number">${stats.total_spots}</div>
+                        <div class="label">Tổng chỗ đỗ</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">${stats.avg_occupied}</div>
+                        <div class="label">TB đã đỗ</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">${stats.max_occupied}</div>
+                        <div class="label">Max đã đỗ</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">${duration}s</div>
+                        <div class="label">Thời lượng</div>
+                    </div>
+                </div>
+
+                <div class="video-info">
+                    <p><strong>📊 Tổng số frame:</strong> ${stats.total_frames}</p>
+                    <p><strong>✅ Đã xử lý:</strong> ${stats.processed_frames} frames</p>
+                </div>
+
+                <button class="download-btn" onclick="downloadVideo('${data.output_file}')">
+                    ⬇️ Tải video đã xử lý
+                </button>
+            `;
+        }
+
+        // ===== CONFIGURATION SECTION =====
+        const configUploadArea = document.getElementById('configUploadArea');
+        const configImageInput = document.getElementById('configImageInput');
+        const configCanvas = document.getElementById('configCanvas');
+        const configCanvasContainer = document.getElementById('configCanvasContainer');
+        const loadConfigBtn = document.getElementById('loadConfigBtn');
+        const autoDetectBtn = document.getElementById('autoDetectBtn');
+        const clearSpotsBtn = document.getElementById('clearSpotsBtn');
+        const saveConfigBtn = document.getElementById('saveConfigBtn');
+        const spotsList = document.getElementById('spotsList');
+        const configResult = document.getElementById('configResult');
+        const configMessage = document.getElementById('configMessage');
+
+        let configImage = null;
+        let configImageData = null;
+        let parkingSpots = [];
+        let isDrawing = false;
+        let startX = 0;
+        let startY = 0;
+        let currentRect = null;
+        let ctx = configCanvas.getContext('2d');
+
+        // Config image upload handlers
+        configUploadArea.addEventListener('click', () => configImageInput.click());
+        
+        configUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            configUploadArea.classList.add('dragover');
+        });
+
+        configUploadArea.addEventListener('dragleave', () => {
+            configUploadArea.classList.remove('dragover');
+        });
+
+        configUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            configUploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadConfigImage(file);
+            }
+        });
+
+        configImageInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                loadConfigImage(e.target.files[0]);
+            }
+        });
+
+        // Config video upload handlers
+        const configVideoUploadArea = document.getElementById('configVideoUploadArea');
+        const configVideoInput = document.getElementById('configVideoInput');
+
+        configVideoUploadArea.addEventListener('click', () => configVideoInput.click());
+        
+        configVideoUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            configVideoUploadArea.classList.add('dragover');
+        });
+
+        configVideoUploadArea.addEventListener('dragleave', () => {
+            configVideoUploadArea.classList.remove('dragover');
+        });
+
+        configVideoUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            configVideoUploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('video/')) {
+                extractFrameFromVideo(file);
+            }
+        });
+
+        configVideoInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                extractFrameFromVideo(e.target.files[0]);
+            }
+        });
+
+        async function extractFrameFromVideo(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('frame_number', '0'); // Extract first frame
+
+            configMessage.innerHTML = '<div class="loading"><div class="spinner"></div>Đang trích xuất frame từ video...</div>';
+
+            try {
+                const response = await fetch(`${API_URL}/api/extract-frame`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    configMessage.innerHTML = `<div class="alert alert-error">❌ Lỗi: ${text.substring(0, 200)}</div>`;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    // Load the extracted frame directly as image
+                    configImage = new Image();
+                    configImage.crossOrigin = 'anonymous';
+                    
+                    // Set up load handler before setting src
+                    configImage.onload = () => {
+                        try {
+                            // Set canvas size to actual image size
+                            const maxDisplayWidth = 800;
+                            const maxDisplayHeight = 600;
+                            let displayWidth = configImage.width;
+                            let displayHeight = configImage.height;
+                            
+                            if (displayWidth > maxDisplayWidth) {
+                                displayHeight = (displayHeight * maxDisplayWidth) / displayWidth;
+                                displayWidth = maxDisplayWidth;
+                            }
+                            if (displayHeight > maxDisplayHeight) {
+                                displayWidth = (displayWidth * maxDisplayHeight) / displayHeight;
+                                displayHeight = maxDisplayHeight;
+                            }
+                            
+                            configCanvas.width = configImage.width;
+                            configCanvas.height = configImage.height;
+                            configCanvas.style.width = displayWidth + 'px';
+                            configCanvas.style.height = displayHeight + 'px';
+                            
+                            // Draw image and spots on canvas
+                            drawConfigCanvas();
+                            
+                            // Show canvas container
+                            configCanvasContainer.style.display = 'block';
+                            clearSpotsBtn.disabled = false;
+                            saveConfigBtn.disabled = false;
+                            autoDetectBtn.disabled = false;
+                            
+                            // Store image data for later use
+                            configImageData = data.frame;
+                            
+                            // Show success message after image is loaded
+                            configMessage.innerHTML = `
+                                <div class="alert alert-success">✓ Đã trích xuất frame từ video thành công! (Frame ${data.frame_number + 1}/${data.total_frames})</div>
+                                <p style="color: #666; margin-top: 10px;">Bạn có thể đánh dấu parking spots bằng cách click và kéo trên ảnh, hoặc sử dụng AI tự động phát hiện.</p>
+                            `;
+                        } catch (error) {
+                            console.error('Error in image onload:', error);
+                            configMessage.innerHTML = `
+                                <div class="alert alert-error">❌ Lỗi khi xử lý ảnh: ${error.message}</div>
+                            `;
+                        }
+                    };
+                    
+                    configImage.onerror = (error) => {
+                        console.error('Error loading image:', error);
+                        configMessage.innerHTML = `
+                            <div class="alert alert-error">❌ Không thể tải ảnh. Vui lòng thử lại.</div>
+                        `;
+                    };
+                    
+                    // Use frame_b64 if available, otherwise use frame (data URL)
+                    // Ensure we have a proper data URL format
+                    if (data.frame_b64) {
+                        configImageData = 'data:image/jpeg;base64,' + data.frame_b64;
+                        configImage.src = configImageData;
+                    } else if (data.frame) {
+                        configImageData = data.frame;
+                        configImage.src = data.frame;
+                    } else {
+                        configMessage.innerHTML = `<div class="alert alert-error">❌ Không có dữ liệu ảnh</div>`;
+                    }
+                } else {
+                    configMessage.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                configMessage.innerHTML = `<div class="alert alert-error">❌ Lỗi: ${error.message}</div>`;
+            }
+        }
+
+        function loadConfigImage(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                configImage = new Image();
+                configImage.onload = () => {
+                    // Set canvas size to actual image size (no CSS scaling)
+                    // But limit display size for large images
+                    const maxDisplayWidth = 800;
+                    const maxDisplayHeight = 600;
+                    let displayWidth = configImage.width;
+                    let displayHeight = configImage.height;
+                    
+                    if (displayWidth > maxDisplayWidth) {
+                        displayHeight = (displayHeight * maxDisplayWidth) / displayWidth;
+                        displayWidth = maxDisplayWidth;
+                    }
+                    if (displayHeight > maxDisplayHeight) {
+                        displayWidth = (displayWidth * maxDisplayHeight) / displayHeight;
+                        displayHeight = maxDisplayHeight;
+                    }
+                    
+                    // Canvas internal size = image size (for accurate coordinates)
+                    configCanvas.width = configImage.width;
+                    configCanvas.height = configImage.height;
+                    
+                    // Canvas display size = scaled size
+                    configCanvas.style.width = displayWidth + 'px';
+                    configCanvas.style.height = displayHeight + 'px';
+                    
+                    drawConfigCanvas();
+                    configCanvasContainer.style.display = 'block';
+                    clearSpotsBtn.disabled = false;
+                    saveConfigBtn.disabled = false;
+                    autoDetectBtn.disabled = false;
+                    configImageData = e.target.result;
+                };
+                configImage.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function drawConfigCanvas() {
+            if (!configImage || !configImage.complete || configCanvas.width === 0 || configCanvas.height === 0) {
+                // Image not ready yet, skip drawing
+                return;
+            }
+            
+            ctx.clearRect(0, 0, configCanvas.width, configCanvas.height);
+            ctx.drawImage(configImage, 0, 0);
+            
+            // Draw all parking spots
+            parkingSpots.forEach((spot, index) => {
+                const [x1, y1, x2, y2] = spot.box;
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+                
+                // Draw label
+                ctx.fillStyle = '#00ff00';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText(`Spot ${index + 1}`, x1, y1 - 5);
+            });
+            
+            updateSpotsList();
+        }
+
+        function updateSpotsList() {
+            if (parkingSpots.length === 0) {
+                spotsList.innerHTML = '<p style="color: #999;">Chưa có parking spots nào</p>';
+            } else {
+                spotsList.innerHTML = `
+                    <div style="background: white; padding: 15px; border-radius: 10px;">
+                        <h4 style="margin: 0 0 10px 0;">Danh sách Parking Spots (${parkingSpots.length}):</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                            ${parkingSpots.map((spot, index) => `
+                                <div style="padding: 10px; background: #f5f5f5; border-radius: 5px; cursor: pointer;" 
+                                     onclick="deleteSpot(${index})">
+                                    <strong>Spot ${index + 1}</strong><br>
+                                    <small>Box: [${spot.box.map(Math.round).join(', ')}]</small>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function deleteSpot(index) {
+            parkingSpots.splice(index, 1);
+            drawConfigCanvas();
+        }
+
+        // Canvas drawing handlers
+        configCanvas.addEventListener('mousedown', (e) => {
+            const rect = configCanvas.getBoundingClientRect();
+            const scaleX = configCanvas.width / rect.width;
+            const scaleY = configCanvas.height / rect.height;
+            
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            // Check if clicking on existing spot
+            for (let i = parkingSpots.length - 1; i >= 0; i--) {
+                const [x1, y1, x2, y2] = parkingSpots[i].box;
+                if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+                    deleteSpot(i);
+                    return;
+                }
+            }
+            
+            // Start drawing new spot
+            isDrawing = true;
+            startX = x;
+            startY = y;
+        });
+
+        configCanvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            
+            const rect = configCanvas.getBoundingClientRect();
+            const scaleX = configCanvas.width / rect.width;
+            const scaleY = configCanvas.height / rect.height;
+            
+            const currentX = (e.clientX - rect.left) * scaleX;
+            const currentY = (e.clientY - rect.top) * scaleY;
+            
+            // Redraw canvas
+            ctx.clearRect(0, 0, configCanvas.width, configCanvas.height);
+            ctx.drawImage(configImage, 0, 0);
+            
+            // Draw all existing spots
+            parkingSpots.forEach((spot, index) => {
+                const [x1, y1, x2, y2] = spot.box;
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+                ctx.fillStyle = '#00ff00';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText(`Spot ${index + 1}`, x1, y1 - 5);
+            });
+            
+            // Draw current rectangle
+            const x1 = Math.min(startX, currentX);
+            const y1 = Math.min(startY, currentY);
+            const x2 = Math.max(startX, currentX);
+            const y2 = Math.max(startY, currentY);
+            
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+            ctx.setLineDash([]);
+        });
+
+        configCanvas.addEventListener('mouseup', (e) => {
+            if (!isDrawing) return;
+            isDrawing = false;
+            
+            const rect = configCanvas.getBoundingClientRect();
+            const scaleX = configCanvas.width / rect.width;
+            const scaleY = configCanvas.height / rect.height;
+            
+            const endX = (e.clientX - rect.left) * scaleX;
+            const endY = (e.clientY - rect.top) * scaleY;
+            
+            const x1 = Math.min(startX, endX);
+            const y1 = Math.min(startY, endY);
+            const x2 = Math.max(startX, endX);
+            const y2 = Math.max(startY, endY);
+            
+            // Only add if rectangle is large enough
+            if (Math.abs(x2 - x1) > 10 && Math.abs(y2 - y1) > 10) {
+                parkingSpots.push({
+                    name: `Spot ${parkingSpots.length + 1}`,
+                    box: [x1, y1, x2, y2]
+                });
+                drawConfigCanvas();
+            }
+        });
+
+        // Button handlers
+        loadConfigBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_URL}/api/load-config`);
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.config && data.config.length > 0) {
+                    parkingSpots = data.config;
+                    configMessage.innerHTML = `
+                        <div class="alert alert-success">✓ Đã load ${parkingSpots.length} parking spots</div>
+                    `;
+                    if (configImage) {
+                        drawConfigCanvas();
+                    } else {
+                        configMessage.innerHTML += `
+                            <p style="color: #666; margin-top: 10px;">
+                                Vui lòng upload ảnh để xem parking spots đã cấu hình.
+                            </p>
+                        `;
+                    }
+                } else {
+                    configMessage.innerHTML = `
+                        <div class="alert alert-warning">⚠ Chưa có cấu hình nào được lưu</div>
+                    `;
+                }
+            } catch (error) {
+                configMessage.innerHTML = `
+                    <div class="alert alert-error">❌ Lỗi: ${error.message}</div>
+                `;
+            }
+        });
+
+        clearSpotsBtn.addEventListener('click', () => {
+            if (confirm('Bạn có chắc muốn xóa tất cả parking spots?')) {
+                parkingSpots = [];
+                drawConfigCanvas();
+            }
+        });
+
+        autoDetectBtn.addEventListener('click', async () => {
+            if (!configImage && !configImageData) {
+                configMessage.innerHTML = `
+                    <div class="alert alert-warning">⚠ Vui lòng upload ảnh hoặc trích xuất frame từ video trước</div>
+                `;
+                return;
+            }
+
+            configMessage.innerHTML = '<div class="loading"><div class="spinner"></div>🤖 AI đang phân tích và phát hiện parking spots...</div>';
+            autoDetectBtn.disabled = true;
+
+            try {
+                let formData = new FormData();
+                
+                // Use configImageData if available (base64), otherwise use canvas
+                if (configImageData) {
+                    // Convert base64 to blob
+                    const base64Data = configImageData.includes(',') 
+                        ? configImageData.split(',')[1] 
+                        : configImageData.replace(/^data:image\/\w+;base64,/, '');
+                    const byteCharacters = atob(base64Data);
+                    const byteNumbers = new Array(byteCharacters.length);
+                    for (let i = 0; i < byteCharacters.length; i++) {
+                        byteNumbers[i] = byteCharacters.charCodeAt(i);
+                    }
+                    const byteArray = new Uint8Array(byteNumbers);
+                    const blob = new Blob([byteArray], { type: 'image/jpeg' });
+                    formData.append('file', blob, 'config_image.jpg');
+                } else if (configImage && configImage.complete && configCanvas.width > 0) {
+                    // Convert canvas to blob
+                    const blob = await new Promise((resolve, reject) => {
+                        configCanvas.toBlob((blob) => {
+                            if (!blob) {
+                                reject(new Error('Không thể tạo file từ ảnh'));
+                                return;
+                            }
+                            resolve(blob);
+                        }, 'image/jpeg', 0.95);
+                    });
+                    formData.append('file', blob, 'config_image.jpg');
+                } else {
+                    configMessage.innerHTML = `
+                        <div class="alert alert-error">❌ Ảnh chưa được load. Vui lòng đợi ảnh load xong hoặc upload lại ảnh.</div>
+                    `;
+                    autoDetectBtn.disabled = false;
+                    return;
+                }
+
+                const response = await fetch(`${API_URL}/api/auto-detect-spots`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    configMessage.innerHTML = `<div class="alert alert-error">❌ Lỗi: ${text.substring(0, 200)}</div>`;
+                    autoDetectBtn.disabled = false;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    // Replace current spots with detected spots
+                    parkingSpots = data.spots;
+                    
+                    // Ensure canvas container is visible and image is loaded
+                    if (!configImage || !configImage.complete) {
+                        // Load the original image (not preview) to maintain original quality
+                        configImage = new Image();
+                        configImage.crossOrigin = 'anonymous';
+                        configImage.onload = () => {
+                            const maxDisplayWidth = 800;
+                            const maxDisplayHeight = 600;
+                            let displayWidth = configImage.width;
+                            let displayHeight = configImage.height;
+                            
+                            if (displayWidth > maxDisplayWidth) {
+                                displayHeight = (displayHeight * maxDisplayWidth) / displayWidth;
+                                displayWidth = maxDisplayWidth;
+                            }
+                            if (displayHeight > maxDisplayHeight) {
+                                displayWidth = (displayWidth * maxDisplayHeight) / displayHeight;
+                                displayHeight = maxDisplayHeight;
+                            }
+                            
+                            configCanvas.width = configImage.width;
+                            configCanvas.height = configImage.height;
+                            configCanvas.style.width = displayWidth + 'px';
+                            configCanvas.style.height = displayHeight + 'px';
+                            
+                            drawConfigCanvas();
+                            configCanvasContainer.style.display = 'block';
+                            clearSpotsBtn.disabled = false;
+                            saveConfigBtn.disabled = false;
+                            
+                            // Show success message
+                            showAIDetectionResult(data);
+                        };
+                        configImage.onerror = () => {
+                            configMessage.innerHTML = `<div class="alert alert-error">❌ Không thể tải ảnh</div>`;
+                        };
+                        // Use original image data, not preview
+                        if (configImageData) {
+                            configImage.src = configImageData;
+                        } else {
+                            configMessage.innerHTML = `<div class="alert alert-error">❌ Không có dữ liệu ảnh</div>`;
+                            autoDetectBtn.disabled = false;
+                            return;
+                        }
+                    } else {
+                        // Image already loaded, just update spots and redraw
+                        drawConfigCanvas();
+                        configCanvasContainer.style.display = 'block';
+                        showAIDetectionResult(data);
+                    }
+                } else {
+                    configMessage.innerHTML = `<div class="alert alert-error">❌ ${data.message}</div>`;
+                    autoDetectBtn.disabled = false;
+                }
+            } catch (error) {
+                configMessage.innerHTML = `<div class="alert alert-error">❌ Lỗi: ${error.message}</div>`;
+                autoDetectBtn.disabled = false;
+            }
+        });
+
+        function showAIDetectionResult(data) {
+            const stats = data.detection_stats;
+            configMessage.innerHTML = `
+                <div class="alert alert-success">
+                    ✓ AI đã phát hiện ${data.spots.length} parking spots!
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; margin-top: 10px;">
+                    <p><strong>📊 Thống kê phát hiện:</strong></p>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Phát hiện xe: ${stats.car_detections}</li>
+                        <li>Phát hiện chỗ trống: ${stats.free_detections}</li>
+                        <li>Parking spots được tạo: ${stats.detected_spots}</li>
+                    </ul>
+                    <p style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                        💡 Bạn có thể chỉnh sửa các spots bằng cách click vào chúng để xóa, hoặc vẽ thêm spots mới.
+                        <br>📋 Xem các spots đã được đánh dấu trên canvas phía trên.
+                    </p>
+                </div>
+            `;
+            autoDetectBtn.disabled = false;
+        }
+
+        saveConfigBtn.addEventListener('click', async () => {
+            if (parkingSpots.length === 0) {
+                configMessage.innerHTML = `
+                    <div class="alert alert-warning">⚠ Vui lòng vẽ ít nhất một parking spot trước khi lưu</div>
+                `;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/upload-config`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(parkingSpots)
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    configMessage.innerHTML = `
+                        <div class="alert alert-success">✓ Đã lưu ${parkingSpots.length} parking spots thành công!</div>
+                    `;
+                } else {
+                    configMessage.innerHTML = `
+                        <div class="alert alert-error">❌ ${data.message}</div>
+                    `;
+                }
+            } catch (error) {
+                configMessage.innerHTML = `
+                    <div class="alert alert-error">❌ Lỗi: ${error.message}</div>
+                `;
+            }
+        });
+
+        function downloadVideo(filename) {
+            window.location.href = `${API_URL}/api/download-video/${filename}`;
+        }
+    </script>
+</body>
+</html>
